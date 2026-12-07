@@ -1,0 +1,276 @@
+{
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.7.1",
+    "device": "cpu",
+    "threads": 2
+  },
+  "setup_commands": [
+    "python3 -m venv .venv",
+    "source .venv/bin/activate",
+    "python -m pip install -r requirements.txt",
+    "python prepare.py",
+    "curl -fL --create-dirs https://raw.githubusercontent.com/dslvt/7_recsys_hw/2a10eb72eecce481e973fd94186468c4e67b41b1/checkpoints/bert4rec.pt -o checkpoints/bert4rec.pt",
+    "curl -fL --create-dirs https://github.com/vitalykab/hw5_kabanov_vitaliy/releases/download/v1.0/tiger.pt -o checkpoints/tiger_32.pt"
+  ],
+  "tiger_parameters": {
+    "seed": 42,
+    "beam_size": 30,
+    "levels": 2,
+    "entries": 32,
+    "latent_dim": 32,
+    "warmup_epochs": 100,
+    "tokenizer_epochs": 100,
+    "hidden": 64,
+    "heads": 2,
+    "encoder_layers": 2,
+    "decoder_layers": 1,
+    "dropout": 0.1,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "weight_decay": 0.01
+  },
+  "bert4rec_parameters": {
+    "width": 64,
+    "length": 50,
+    "heads": 2,
+    "layers": 2,
+    "dropout": 0.2
+  },
+  "runs": [
+    {
+      "name": "popularity_val",
+      "model": "baseline",
+      "split": "val",
+      "command": "python run.py --model baseline --split val",
+      "training_seconds": 0.004534458974376321,
+      "evaluation_seconds": 0.0008122078143060207,
+      "metrics": {
+        "Recall@5": 0.016967126193001062,
+        "NDCG@5": 0.010726930533412454,
+        "Recall@10": 0.033934252386002124,
+        "NDCG@10": 0.016352137009861396
+      }
+    },
+    {
+      "name": "bert4rec_val",
+      "model": "bert4rec",
+      "split": "val",
+      "command": "python run.py --model bert4rec --split val",
+      "training_seconds": null,
+      "evaluation_seconds": 0.404610832920298,
+      "metrics": {
+        "Recall@5": 0.05408271474019088,
+        "NDCG@5": 0.03405180325172415,
+        "Recall@10": 0.0975609756097561,
+        "NDCG@10": 0.04805147415709875
+      }
+    },
+    {
+      "name": "tiger_8_val",
+      "model": "tiger",
+      "split": "val",
+      "epochs": 8,
+      "history_length": 50,
+      "command": "python run.py --model tiger --split val --epochs 8 --history-length 50 --seed 42 --save checkpoints/tiger_8.pt",
+      "training_seconds": 446.74337116698734,
+      "evaluation_seconds": 4.474009749945253,
+      "metrics": {
+        "Recall@5": 0.04772004241781548,
+        "NDCG@5": 0.026785618560135845,
+        "Recall@10": 0.07635206786850478,
+        "NDCG@10": 0.03600772573318043
+      }
+    },
+    {
+      "name": "tiger_16_val",
+      "model": "tiger",
+      "split": "val",
+      "epochs": 16,
+      "history_length": 50,
+      "command": "python run.py --model tiger --split val --epochs 16 --history-length 50 --seed 42 --save checkpoints/tiger_16.pt",
+      "training_seconds": 939.2677640840411,
+      "evaluation_seconds": 4.384847540874034,
+      "metrics": {
+        "Recall@5": 0.044538706256627786,
+        "NDCG@5": 0.026515540218877885,
+        "Recall@10": 0.09862142099681867,
+        "NDCG@10": 0.04392121240986439
+      }
+    },
+    {
+      "name": "tiger_32_val",
+      "model": "tiger",
+      "split": "val",
+      "epochs": 32,
+      "history_length": 50,
+      "command": "python run.py --model tiger --split val --epochs 32 --history-length 50 --seed 42 --save checkpoints/tiger_32.pt",
+      "training_seconds": 1771.1567035838962,
+      "evaluation_seconds": 4.1451067079324275,
+      "metrics": {
+        "Recall@5": 0.060445387062566275,
+        "NDCG@5": 0.03948526467509084,
+        "Recall@10": 0.11452810180275716,
+        "NDCG@10": 0.05713295510665334
+      }
+    },
+    {
+      "name": "tiger_16_short_val",
+      "model": "tiger",
+      "split": "val",
+      "epochs": 16,
+      "history_length": 20,
+      "command": "python run.py --model tiger --split val --epochs 16 --history-length 20 --seed 42 --save checkpoints/tiger_16_short.pt",
+      "training_seconds": 491.1579179579858,
+      "evaluation_seconds": 3.836924333823845,
+      "metrics": {
+        "Recall@5": 0.06256627783669141,
+        "NDCG@5": 0.036758720753179895,
+        "Recall@10": 0.1007423117709438,
+        "NDCG@10": 0.04908522139526008
+      }
+    },
+    {
+      "name": "bert4rec_test",
+      "model": "bert4rec",
+      "split": "test",
+      "command": "python run.py --model bert4rec --split test",
+      "training_seconds": null,
+      "evaluation_seconds": 0.3651525001041591,
+      "metrics": {
+        "Recall@5": 0.036055143160127257,
+        "NDCG@5": 0.021411192697005674,
+        "Recall@10": 0.0689289501590668,
+        "NDCG@10": 0.03192220535018466
+      }
+    },
+    {
+      "name": "tiger_test",
+      "model": "tiger",
+      "split": "test",
+      "epochs": 32,
+      "history_length": 50,
+      "command": "python run.py --model tiger --split test --load checkpoints/tiger_32.pt",
+      "training_seconds": null,
+      "evaluation_seconds": 2.4614915831480175,
+      "metrics": {
+        "Recall@5": 0.036055143160127257,
+        "NDCG@5": 0.023180882040516257,
+        "Recall@10": 0.07953340402969247,
+        "NDCG@10": 0.03712143843150133
+      }
+    }
+  ],
+  "selection": {
+    "run": "tiger_32_val",
+    "criterion": "Maximum validation NDCG@10, then fewer epochs, then greater history_length",
+    "selected_before_test": true,
+    "selected_at_utc": "2026-12-07T18:16:37.212931+00:00",
+    "weights_url": "https://github.com/vitalykab/hw5_kabanov_vitaliy/releases/download/v1.0/tiger.pt",
+    "weights_sha256": "bfd6c458f2fabb69c4aa892364455efe0959383409229fadf12a3eb07c0bcac2"
+  },
+  "tokenizer": {
+    "catalog_size": 1682,
+    "levels": 2,
+    "entries_per_level": 32,
+    "used_entries": [
+      32,
+      32
+    ],
+    "collision_count": 1466,
+    "collision_fraction": 0.8715814506539834,
+    "unique_base_codes": 605,
+    "max_group_size": 22,
+    "unique_full_codes": 1682,
+    "reconstruction_mse": 0.05790619179606438
+  },
+  "query": {
+    "command": "python run.py --model tiger --load checkpoints/tiger_32.pt --split test --query-index 0 --query-output /tmp/tiger_query.json",
+    "chosen_before_test": true,
+    "split": "test",
+    "index": 0,
+    "history_last_10": [
+      270,
+      209,
+      32,
+      189,
+      242,
+      111,
+      171,
+      5,
+      256,
+      74
+    ],
+    "history_length": 271,
+    "target": 102,
+    "target_semantic_id": [
+      17,
+      27,
+      0
+    ],
+    "tiger_top10": [
+      70,
+      381,
+      88,
+      781,
+      111,
+      367,
+      739,
+      25,
+      154,
+      692
+    ],
+    "bert4rec_top10": [
+      70,
+      582,
+      708,
+      52,
+      381,
+      506,
+      736,
+      529,
+      212,
+      60
+    ],
+    "tiger_rank": null,
+    "bert_rank": null,
+    "beam_size": 30,
+    "beam_trace": [
+      {
+        "depth": 1,
+        "prefix": [
+          17
+        ],
+        "retained": true,
+        "beam_rank": 27,
+        "score": -4.543488502502441,
+        "worst_retained_score": -4.753185272216797
+      },
+      {
+        "depth": 2,
+        "prefix": [
+          17,
+          27
+        ],
+        "retained": false,
+        "beam_rank": null,
+        "score": null,
+        "worst_retained_score": -4.916563034057617
+      },
+      {
+        "depth": 3,
+        "prefix": [
+          17,
+          27,
+          0
+        ],
+        "retained": false,
+        "beam_rank": null,
+        "score": null,
+        "worst_retained_score": -5.748497843742371
+      }
+    ],
+    "last_survived_depth": 1,
+    "reached_full_code": false
+  }
+}
