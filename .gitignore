@@ -1,0 +1,7 @@
+# MovieLens license: do not distribute the archive or generated splits.
+/data/
+/ml-100k.zip
+__pycache__/
+.venv/
+.pytest_cache/
+/checkpoints/*.pt
